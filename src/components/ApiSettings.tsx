@@ -1,5 +1,5 @@
 import React from 'react';
-import { Key, Eye, EyeOff, Save, CheckCircle, Mic, Speaker } from 'lucide-react';
+import { Key, Eye, EyeOff, Save, CheckCircle, Mic, Volume2 } from 'lucide-react';
 import { apiService } from '../services/apiService';
 import { audioService } from '../services/audioService';
 
@@ -113,7 +113,7 @@ export const ApiSettings: React.FC = () => {
                 : 'border-[#0f3460] bg-[#1a1a2e] hover:border-[#1a4a7a]'
             }`}
           >
-            <Speaker className={`w-6 h-6 ${audioSource === 'system' ? 'text-purple-400' : 'text-gray-400'}`} />
+            <Volume2 className={`w-6 h-6 ${audioSource === 'system' ? 'text-purple-400' : 'text-gray-400'}`} />
             <span className={`text-sm font-medium ${audioSource === 'system' ? 'text-purple-300' : 'text-gray-300'}`}>
               系统音频
             </span>

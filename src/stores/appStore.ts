@@ -3,7 +3,7 @@ import type { AppState, Recording } from '../types';
 import { audioService } from '../services/audioService';
 import { apiService } from '../services/apiService';
 import { storageService } from '../services/storageService';
-import { generateId, generateTitle } from '../utils/formatters';
+import { generateId, generateTitle, exportToTxt, exportToMd, downloadFile } from '../utils/formatters';
 
 export const useAppStore = create<AppState>((set, get) => ({
   isRecording: false,
@@ -189,8 +189,6 @@ export const useAppStore = create<AppState>((set, get) => ({
   exportRecording: (id: string, format: 'txt' | 'md') => {
     const recording = get().recordings.find(r => r.id === id);
     if (!recording) return;
-
-    const { exportToTxt, exportToMd, downloadFile } = require('../utils/formatters');
 
     const content = format === 'md'
       ? exportToMd(recording.transcript || '', recording.summary || '', recording.title, recording.duration)

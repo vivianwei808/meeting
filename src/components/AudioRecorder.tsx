@@ -6,26 +6,31 @@ import { useAppStore } from '../stores/appStore';
 import { audioService } from '../services/audioService';
 
 export const AudioRecorder: React.FC = () => {
-  const { isRecording, isPaused, recordingTime, audioLevel, startRecording, pauseRecording, resumeRecording, stopRecording } = useAppStore();
+  const isRecording = useAppStore(state => state.isRecording);
+  const isPaused = useAppStore(state => state.isPaused);
+  const recordingTime = useAppStore(state => state.recordingTime);
+  const audioLevel = useAppStore(state => state.audioLevel);
+  const startRecording = useAppStore(state => state.startRecording);
+  const pauseRecording = useAppStore(state => state.pauseRecording);
+  const resumeRecording = useAppStore(state => state.resumeRecording);
+  const stopRecording = useAppStore(state => state.stopRecording);
+
+  const animationRef = React.useRef<number>();
 
   React.useEffect(() => {
-    let animationFrame: number;
-
-    const updateAudioLevel = () => {
-      if (isRecording && !isPaused) {
+    if (isRecording && !isPaused) {
+      const updateAudioLevel = () => {
         const level = audioService.getAudioLevel();
         useAppStore.setState({ audioLevel: level });
-      }
-      animationFrame = requestAnimationFrame(updateAudioLevel);
-    };
-
-    if (isRecording) {
+        animationRef.current = requestAnimationFrame(updateAudioLevel);
+      };
       updateAudioLevel();
     }
 
     return () => {
-      if (animationFrame) {
-        cancelAnimationFrame(animationFrame);
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = undefined;
       }
     };
   }, [isRecording, isPaused]);

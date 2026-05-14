@@ -11,31 +11,22 @@ import type { Recording } from '../types';
 type TabType = 'record' | 'history' | 'settings';
 
 export const Home: React.FC = () => {
-  const {
-    recordings,
-    initializeApp,
-    setCurrentRecording,
-    deleteRecording,
-    exportRecording,
-    transcribeAudio,
-    generateSummary,
-    currentRecording,
-    isTranscribing,
-    isSummarizing
-  } = useAppStore();
+  const recordings = useAppStore(state => state.recordings);
+  const initializeApp = useAppStore(state => state.initializeApp);
+  const setCurrentRecording = useAppStore(state => state.setCurrentRecording);
+  const deleteRecording = useAppStore(state => state.deleteRecording);
+  const exportRecording = useAppStore(state => state.exportRecording);
+  const transcribeAudio = useAppStore(state => state.transcribeAudio);
+  const generateSummary = useAppStore(state => state.generateSummary);
+  const currentRecording = useAppStore(state => state.currentRecording);
+  const isTranscribing = useAppStore(state => state.isTranscribing);
+  const isSummarizing = useAppStore(state => state.isSummarizing);
+
   const [activeTab, setActiveTab] = React.useState<TabType>('record');
 
   React.useEffect(() => {
     initializeApp();
-  }, [initializeApp]);
-
-  React.useEffect(() => {
-    if (currentRecording && activeTab === 'record') {
-      if (currentRecording.transcript || currentRecording.summary) {
-      } else {
-      }
-    }
-  }, [currentRecording, activeTab]);
+  }, []);
 
   const handleSelectRecording = (recording: Recording) => {
     setCurrentRecording(recording);
