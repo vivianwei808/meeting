@@ -1,5 +1,7 @@
 import { AudioAnalyzerState } from '../types';
 
+type AudioSourceType = 'microphone' | 'system';
+
 class AudioService {
   private state: AudioAnalyzerState = {
     audioContext: null,
@@ -9,15 +11,36 @@ class AudioService {
     stream: null
   };
 
+  private audioSource: AudioSourceType = 'system';
+
+  setAudioSource(source: AudioSourceType): void {
+    this.audioSource = source;
+  }
+
+  getAudioSource(): AudioSourceType {
+    return this.audioSource;
+  }
+
   async initialize(): Promise<boolean> {
     try {
-      this.state.stream = await navigator.mediaDevices.getUserMedia({ 
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          sampleRate: 16000
-        } 
-      });
+      if (this.audioSource === 'microphone') {
+        this.state.stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            sampleRate: 16000
+          }
+        });
+      } else {
+        this.state.stream = await navigator.mediaDevices.getDisplayMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            sampleRate: 16000
+          },
+          video: false
+        });
+      }
 
       this.state.audioContext = new AudioContext();
       this.state.analyser = this.state.audioContext.createAnalyser();

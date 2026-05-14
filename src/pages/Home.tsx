@@ -13,7 +13,7 @@ type TabType = 'record' | 'history' | 'settings';
 export const Home: React.FC = () => {
   const {
     recordings,
-    loadRecordings,
+    initializeApp,
     setCurrentRecording,
     deleteRecording,
     exportRecording,
@@ -26,8 +26,8 @@ export const Home: React.FC = () => {
   const [activeTab, setActiveTab] = React.useState<TabType>('record');
 
   React.useEffect(() => {
-    loadRecordings();
-  }, [loadRecordings]);
+    initializeApp();
+  }, [initializeApp]);
 
   React.useEffect(() => {
     if (currentRecording && activeTab === 'record') {
@@ -188,7 +188,7 @@ export const Home: React.FC = () => {
                   <div>
                     <h4 className="font-medium text-white mb-1">配置 API 密钥</h4>
                     <p className="text-sm text-gray-400">
-                      在「设置」中填写您的 OpenAI API 密钥（Whisper 用于转写，GPT 用于生成摘要）
+                      在「设置」中填写您的字节火山引擎 API 密钥（Access Key、Secret Key、App ID）
                     </p>
                   </div>
                 </div>
@@ -196,6 +196,18 @@ export const Home: React.FC = () => {
                 <div className="flex gap-4">
                   <div className="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold flex-shrink-0">
                     2
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white mb-1">选择录音源</h4>
+                    <p className="text-sm text-gray-400">
+                      在设置中选择「系统音频」或「麦克风」，系统音频可录制腾讯会议、Teams等声音
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <div className="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold flex-shrink-0">
+                    3
                   </div>
                   <div>
                     <h4 className="font-medium text-white mb-1">开始录音</h4>
@@ -207,7 +219,7 @@ export const Home: React.FC = () => {
 
                 <div className="flex gap-4">
                   <div className="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold flex-shrink-0">
-                    3
+                    4
                   </div>
                   <div>
                     <h4 className="font-medium text-white mb-1">转写与摘要</h4>
@@ -219,7 +231,7 @@ export const Home: React.FC = () => {
 
                 <div className="flex gap-4">
                   <div className="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold flex-shrink-0">
-                    4
+                    5
                   </div>
                   <div>
                     <h4 className="font-medium text-white mb-1">导出与分享</h4>

@@ -15,10 +15,22 @@ export const useAppStore = create<AppState>((set, get) => ({
   isTranscribing: false,
   isSummarizing: false,
 
+  initializeApp: async () => {
+    const accessKey = localStorage.getItem('volcano_access_key') || '';
+    const secretKey = localStorage.getItem('volcano_secret_key') || '';
+    const appId = localStorage.getItem('volcano_app_id') || '';
+    const audioSource = localStorage.getItem('audio_source') || 'system';
+
+    apiService.setApiKeys(accessKey, secretKey, appId);
+    audioService.setAudioSource(audioSource as 'microphone' | 'system');
+
+    await get().loadRecordings();
+  },
+
   startRecording: async () => {
     const success = await audioService.initialize();
     if (!success) {
-      throw new Error('无法访问麦克风，请检查权限设置');
+      throw new Error('无法访问音频源，请检查权限设置');
     }
 
     audioService.startRecording();

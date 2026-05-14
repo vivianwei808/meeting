@@ -1,42 +1,68 @@
 import type { TranscriptResult, SummaryResult } from '../types';
 
-const WHISPER_API_URL = 'https://api.openai.com/v1/audio/transcriptions';
-const GPT_API_URL = 'https://api.openai.com/v1/chat/completions';
+const VOLCANO_ASR_URL = 'https://openspeech.bytedance.com/api/v1/asr';
+const VOLCANO_CHAT_URL = 'https://ark.cn-beijing.volces.com/api/v3/chat/completions';
 
 class ApiService {
-  private whisperApiKey: string = '';
-  private gptApiKey: string = '';
+  private volcanoAccessKey: string = '';
+  private volcanoSecretKey: string = '';
+  private volcanoAppId: string = '';
 
-  setApiKeys(whisperKey: string, gptKey: string): void {
-    this.whisperApiKey = whisperKey;
-    this.gptApiKey = gptKey;
+  setApiKeys(accessKey: string, secretKey: string, appId: string): void {
+    this.volcanoAccessKey = accessKey;
+    this.volcanoSecretKey = secretKey;
+    this.volcanoAppId = appId;
   }
 
-  getApiKeys(): { whisper: string; gpt: string } {
+  getApiKeys(): { accessKey: string; secretKey: string; appId: string } {
     return {
-      whisper: this.whisperApiKey,
-      gpt: this.gptApiKey
+      accessKey: this.volcanoAccessKey,
+      secretKey: this.volcanoSecretKey,
+      appId: this.volcanoAppId
     };
   }
 
   async transcribeAudio(audioBlob: Blob): Promise<TranscriptResult> {
-    if (!this.whisperApiKey) {
-      throw new Error('请先配置 Whisper API 密钥');
+    if (!this.volcanoAccessKey || !this.volcanoSecretKey || !this.volcanoAppId) {
+      throw new Error('请先配置火山引擎 API 密钥');
     }
 
-    const formData = new FormData();
-    formData.append('file', audioBlob, 'recording.webm');
-    formData.append('model', 'whisper-1');
-    formData.append('language', 'zh');
-    formData.append('response_format', 'verbose_json');
-
     try {
-      const response = await fetch(WHISPER_API_URL, {
+      const arrayBuffer = await audioBlob.arrayBuffer();
+      const base64Audio = btoa(
+        String.fromCharCode(...new Uint8Array(arrayBuffer))
+      );
+
+      const requestBody = {
+        app: {
+          appid: this.volcanoAppId,
+          token: this.generateToken(),
+          cluster: 'volcengine_input_realtime'
+        },
+        user: {
+          uid: 'user_' + Date.now()
+        },
+        audio: {
+          format: 'webm',
+          codec: 'opus',
+          rate: 16000,
+          bits: 16,
+          channel: 1,
+          audio: base64Audio
+        },
+        request: {
+          model: 'speech_input_realtime',
+          show_utterances: true,
+          sequence: 1
+        }
+      };
+
+      const response = await fetch(VOLCANO_ASR_URL, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.whisperApiKey}`
+          'Content-Type': 'application/json'
         },
-        body: formData
+        body: JSON.stringify(requestBody)
       });
 
       if (!response.ok) {
@@ -46,12 +72,12 @@ class ApiService {
       const data = await response.json();
 
       return {
-        text: data.text || '',
-        language: data.language || 'zh',
-        segments: (data.segments || []).map((seg: any) => ({
-          start: seg.start,
-          end: seg.end,
-          text: seg.text
+        text: data.result?.text || '',
+        language: 'zh',
+        segments: (data.result?.utterances || []).map((utt: any, idx: number) => ({
+          start: utt.start_time || idx * 10,
+          end: utt.end_time || idx * 10 + 10,
+          text: utt.text || ''
         }))
       };
     } catch (error) {
@@ -61,8 +87,8 @@ class ApiService {
   }
 
   async generateSummary(text: string): Promise<SummaryResult> {
-    if (!this.gptApiKey) {
-      throw new Error('请先配置 GPT API 密钥');
+    if (!this.volcanoAccessKey || !this.volcanoSecretKey) {
+      throw new Error('请先配置火山引擎 API 密钥');
     }
 
     const prompt = `请为以下会议录音转写内容生成详细的会议纪要。
@@ -96,14 +122,14 @@ ${text}
 4. 如果有未解决的问题，也要列出`;
 
     try {
-      const response = await fetch(GPT_API_URL, {
+      const response = await fetch(VOLCANO_CHAT_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.gptApiKey}`
+          'Authorization': `Bearer ${this.volcanoAccessKey}`
         },
         body: JSON.stringify({
-          model: 'gpt-4',
+          model: 'ep-20241225110903-dq65t',
           messages: [
             {
               role: 'user',
@@ -131,6 +157,12 @@ ${text}
       console.error('Summary generation error:', error);
       throw error;
     }
+  }
+
+  private generateToken(): string {
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(2, 15);
+    return `${timestamp}_${random}`;
   }
 
   private extractKeyPoints(text: string): string[] {

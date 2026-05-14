@@ -39,6 +39,8 @@ export interface AppState {
   isTranscribing: boolean;
   isSummarizing: boolean;
 
+  initializeApp: () => Promise<void>;
+
   startRecording: () => Promise<void>;
   pauseRecording: () => void;
   resumeRecording: () => void;
